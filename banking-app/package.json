@@ -3,6 +3,21 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "description": "A modern, responsive online banking frontend built with React 19 and Vite.",
+  "author": "Callmiremzy",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Callmiremzy/Banking-App.git"
+  },
+  "homepage": "https://github.com/Callmiremzy/Banking-App#readme",
+  "keywords": [
+    "banking",
+    "react",
+    "vite",
+    "finance",
+    "dashboard"
+  ],
+  "license": "MIT",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
