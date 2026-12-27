@@ -277,22 +277,8 @@ a {
 
 @media (max-width: 768px) {
 
-  .sidebar {
-    width: 75px;
-    padding: 20px 10px;
-  }
-
   .sidebar-logo h2 {
     font-size: 16px;
-  }
-
-  .sidebar-nav a {
-    font-size: 0;
-    text-align: center;
-  }
-
-  .logout-button {
-    font-size: 0;
   }
 
   .header {
@@ -3528,4 +3514,87 @@ a {
 
 
 
+
+
+
+
+/* =========================
+   SIDEBAR TOGGLE BUTTON
+========================= */
+.sidebar-toggle {
+  padding: 10px 14px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #111827;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  transition: background 0.2s;
+}
+
+.sidebar-toggle:hover {
+  background: #f3f4f6;
+}
+
+/* On desktop keep it hidden by default — sidebar is always visible there */
+@media (min-width: 769px) {
+  .sidebar-toggle {
+    display: none;
+  }
+}
+
+/* On small screens, the sidebar becomes an off-canvas drawer (hidden by default) */
+@media (max-width: 768px) {
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1000;
+    width: 250px;
+    height: 100vh;
+    overflow-y: auto;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.2);
+  }
+
+  /* When the toggle class is present, the drawer slides in */
+  html.sidebar-collapsed .sidebar {
+    transform: translateX(0);
+    width: 250px !important;
+    font-size: 1rem;
+  }
+
+  /* Restore full text in the drawer on mobile (no icon-only mode) */
+  html.sidebar-collapsed .sidebar .sidebar-logo h2 {
+    font-size: 20px;
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  html.sidebar-collapsed .sidebar .sidebar-nav a {
+    font-size: 14px;
+    text-align: left;
+  }
+
+  html.sidebar-collapsed .sidebar .logout-button {
+    font-size: 14px;
+  }
+
+  /* Main content takes the whole width on mobile */
+  html.sidebar-collapsed .main-content {
+    margin-left: 0 !important;
+    width: 100% !important;
+  }
+
+  .main-content {
+    margin-left: 0 !important;
+    width: 100% !important;
+  }
+}
 
