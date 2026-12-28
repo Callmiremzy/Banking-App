@@ -93,7 +93,8 @@ function SendMoney() {
                     type="text"
                     value={accountNumber}
                     onChange={(event) => {
-                      setAccountNumber(event.target.value);
+                      const numbersOnly = event.target.value.replace(/[^0-9]/g, '');
+                      setAccountNumber(numbersOnly);
                       setRecipient(null);
                       setError("");
                     }}
