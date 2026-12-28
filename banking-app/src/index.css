@@ -3598,3 +3598,118 @@ a {
   }
 }
 
+/* =========================
+   SEND MONEY FORM
+========================= */
+
+.transfer-form-card .amount-input-group {
+  margin-bottom: 22px;
+}
+
+.transfer-form-card .amount-input-group .secondary-button {
+  margin-top: 12px;
+}
+
+.transfer-form-card .large-amount-input input {
+  min-width: 0;
+}
+
+.transfer-form-card .balance-preview {
+  margin: 22px 0;
+}
+
+.verified-recipient {
+  margin-bottom: 22px;
+  padding: 14px 16px;
+  border: 1px solid #bbf7d0;
+  border-radius: 12px;
+  background: #f0fdf4;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.verified-recipient span {
+  color: #15803d;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.verified-recipient strong {
+  color: #111827;
+  font-size: 15px;
+}
+
+.verified-recipient p {
+  color: #6b7280;
+  font-size: 13px;
+}
+
+/* =========================
+   TRANSFER REVIEW & SUCCESS
+========================= */
+
+.transfer-result-card {
+  width: 100%;
+  max-width: 620px;
+  margin: 0 auto;
+  background: white;
+  border-radius: 18px;
+  padding: 40px 35px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.06);
+}
+
+.transfer-result-icon {
+  width: 70px;
+  height: 70px;
+  margin: 0 auto 20px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 30px;
+  font-weight: bold;
+  background: #dcfce7;
+  color: #16a34a;
+}
+
+.transfer-result-card h2 {
+  text-align: center;
+  font-size: 24px;
+  margin-bottom: 8px;
+}
+
+.transfer-result-card > p {
+  text-align: center;
+  color: #6b7280;
+  margin-bottom: 28px;
+}
+
+.transfer-result-amount {
+  text-align: center;
+  font-size: 34px;
+  font-weight: 700;
+  color: #16a34a;
+  margin-bottom: 24px;
+}
+
+.transfer-result-card .review-box {
+  margin: 0 0 28px;
+}
+
+.transfer-result-card .primary-button,
+.transfer-result-card .secondary-button {
+  margin-top: 10px;
+}
+
+@media (max-width: 600px) {
+  .transfer-result-card {
+    padding: 28px 20px;
+  }
+
+  .transfer-result-amount {
+    font-size: 28px;
+  }
+}
+

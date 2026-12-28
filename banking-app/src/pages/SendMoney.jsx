@@ -2,42 +2,37 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { useBank } from "../context/BankContext";
+import { useAuth } from "../context/AuthContext";
+
+import Sidebar from "../components/Sidebar";
+import Header from "../components/Header";
 
 function SendMoney() {
   const navigate = useNavigate();
 
-  const {
-    account,
-    users,
-  } = useBank();
+  const { account, users } = useBank();
+  const { currentUser } = useAuth();
 
-  const [accountNumber, setAccountNumber] =
-    useState("");
-
-  const [amount, setAmount] =
-    useState("");
-
-  const [recipient, setRecipient] =
-    useState(null);
-
-  const [error, setError] =
-    useState("");
+  const [accountNumber, setAccountNumber] = useState("");
+  const [amount, setAmount] = useState("");
+  const [recipient, setRecipient] = useState(null);
+  const [error, setError] = useState("");
 
   const findRecipient = () => {
     setError("");
     setRecipient(null);
 
     const foundUser = users.find(
-      (user) =>
-        user.account.accountNumber ===
-        accountNumber
+      (user) => user.account.accountNumber === accountNumber.trim()
     );
 
     if (!foundUser) {
-      setError(
-        "We couldn't find an account with that number."
-      );
+      setError("We couldn't find an account with that number.");
+      return;
+    }
 
+    if (foundUser.id === currentUser?.id) {
+      setError("You cannot transfer money to your own account.");
       return;
     }
 
@@ -50,40 +45,24 @@ function SendMoney() {
     setError("");
 
     if (!recipient) {
-      setError(
-        "Please verify the recipient first."
-      );
-
+      setError("Please verify the recipient first.");
       return;
     }
 
-    const transferAmount =
-      Number(amount);
+    const transferAmount = Number(amount);
 
     if (!transferAmount || transferAmount <= 0) {
-      setError(
-        "Please enter a valid amount."
-      );
-
+      setError("Please enter a valid amount.");
       return;
     }
 
-    if (
-      transferAmount >
-      account.balance
-    ) {
-      setError(
-        "Insufficient funds."
-      );
-
+    if (transferAmount > account.balance) {
+      setError("Insufficient funds.");
       return;
     }
 
     navigate("/transfer-review", {
-      state: {
-        recipient,
-        amount: transferAmount,
-      },
+      state: { recipient, amount: transferAmount },
     });
   };
 
@@ -92,93 +71,88 @@ function SendMoney() {
   }
 
   return (
-    <div>
+    <div className="app-layout">
+      <Sidebar />
 
-      <h1>Send Money</h1>
+      <main className="main-content">
+        <Header />
 
-      <p>
-        Available balance: $
-        {account.balance.toLocaleString(
-          "en-US",
-          {
-            minimumFractionDigits: 2,
-          }
-        )}
-      </p>
-
-      <form onSubmit={handleSubmit}>
-
-        <div>
-
-          <label>
-            Recipient Account Number
-          </label>
-
-          <input
-            type="text"
-            value={accountNumber}
-            onChange={(event) =>
-              setAccountNumber(
-                event.target.value
-              )
-            }
-            placeholder="Enter account number"
-          />
-
-          <button
-            type="button"
-            onClick={findRecipient}
-          >
-            Verify Recipient
-          </button>
-
-        </div>
-
-        {recipient && (
-          <div>
-
-            <p>Recipient verified</p>
-
-            <strong>
-              {recipient.name}
-            </strong>
-
-            <p>
-              {recipient.account.bankName}
-            </p>
-
+        <div className="dashboard-content">
+          <div className="page-heading">
+            <p>Transfers</p>
+            <h2>Send Money</h2>
           </div>
-        )}
 
-        <div>
+          <div className="transfer-form-card">
+            <form onSubmit={handleSubmit}>
+              <div className="amount-input-group">
+                <label>Recipient Account Number</label>
 
-          <label>
-            Amount
-          </label>
+                <div className="large-amount-input">
+                  <input
+                    type="text"
+                    value={accountNumber}
+                    onChange={(event) => {
+                      setAccountNumber(event.target.value);
+                      setRecipient(null);
+                      setError("");
+                    }}
+                    placeholder="Enter account number"
+                  />
+                </div>
 
-          <input
-            type="number"
-            value={amount}
-            onChange={(event) =>
-              setAmount(event.target.value)
-            }
-            placeholder="0.00"
-          />
+                <button
+                  type="button"
+                  className="secondary-button"
+                  onClick={findRecipient}
+                >
+                  Verify Recipient
+                </button>
+              </div>
 
+              {recipient && (
+                <div className="verified-recipient">
+                  <span>Recipient verified</span>
+                  <strong>{recipient.name}</strong>
+                  <p>{recipient.account.bankName}</p>
+                </div>
+              )}
+
+              <div className="amount-input-group">
+                <label>Amount</label>
+
+                <div className="large-amount-input">
+                  <span>$</span>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    value={amount}
+                    onChange={(event) => setAmount(event.target.value)}
+                    placeholder="0.00"
+                  />
+                </div>
+              </div>
+
+              {error && <p className="form-error">{error}</p>}
+
+              <div className="balance-preview">
+                <span>Available Balance</span>
+                <strong>
+                  $
+                  {account.balance.toLocaleString("en-US", {
+                    minimumFractionDigits: 2,
+                  })}
+                </strong>
+              </div>
+
+              <button type="submit" className="primary-button">
+                Continue
+              </button>
+            </form>
+          </div>
         </div>
-
-        {error && (
-          <p className="error">
-            {error}
-          </p>
-        )}
-
-        <button type="submit">
-          Continue
-        </button>
-
-      </form>
-
+      </main>
     </div>
   );
 }

@@ -1,7 +1,4 @@
-import {
-  useLocation,
-  useNavigate,
-} from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 import { useAuth } from "../context/AuthContext";
 
@@ -9,125 +6,98 @@ function TransferReview() {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const { currentUser } =
-    useAuth();
+  const { currentUser } = useAuth();
 
-  const transfer =
-    location.state;
+  const transfer = location.state;
 
   if (!transfer) {
     return (
-      <div>
-        <h1>Transfer not found</h1>
-
-        <button
-          onClick={() =>
-            navigate("/send-money")
-          }
-        >
-          Go Back
-        </button>
+      <div className="processing-page">
+        <div className="processing-card">
+          <h2>Transfer not found</h2>
+          <p>We couldn't find the transfer you were trying to review.</p>
+          <button
+            className="primary-button"
+            onClick={() => navigate("/send-money")}
+          >
+            Go Back
+          </button>
+        </div>
       </div>
     );
   }
 
-  const {
-    recipient,
-    amount,
-  } = transfer;
+  if (!currentUser) {
+    return null;
+  }
+
+  const { recipient, amount } = transfer;
 
   const handleConfirm = () => {
-    
-    const transferId =
-    `TRANSFER-${Date.now()}-${Math.random()
+    const transferId = `TRANSFER-${Date.now()}-${Math.random()
       .toString(36)
       .substring(2, 8)}`;
 
-  navigate(
-    "/transfer-processing",
-    {
-      state: {
-        recipient,
-        amount,
-        transferId,
-      },
-    }
-  );
+    navigate("/transfer-processing", {
+      state: { recipient, amount, transferId },
+    });
+  };
 
-};
+  const formattedAmount = amount.toLocaleString("en-US", {
+    minimumFractionDigits: 2,
+  });
+
+  const last4 = currentUser.account.accountNumber.slice(-4);
 
   return (
-    <div>
+    <div className="processing-page">
+      <div className="processing-card">
+        <h2>Review Transfer</h2>
+        <p>Please confirm the transfer details before continuing.</p>
 
-      <h1>
-        Review Transfer
-      </h1>
+        <div className="review-box">
+          <div className="review-row">
+            <span>From</span>
+            <strong>{currentUser.name}</strong>
+          </div>
 
-      <div>
+          <div className="review-row">
+            <span>Account</span>
+            <strong>•••• {last4}</strong>
+          </div>
 
-        <p>From</p>
+          <div className="review-row">
+            <span>To</span>
+            <strong>{recipient.name}</strong>
+          </div>
 
-        <strong>
-          {currentUser.name}
-        </strong>
+          <div className="review-row">
+            <span>Account Number</span>
+            <strong>{recipient.account.accountNumber}</strong>
+          </div>
 
-        <p>
-          ••••{" "}
-          {currentUser.account.accountNumber.slice(
-            -4
-          )}
-        </p>
+          <div className="review-row">
+            <span>Bank</span>
+            <strong>{recipient.account.bankName}</strong>
+          </div>
 
+          <div className="review-row">
+            <span>Amount</span>
+            <strong>${formattedAmount}</strong>
+          </div>
+        </div>
+
+        <button className="primary-button" onClick={handleConfirm}>
+          Confirm Transfer
+        </button>
+
+        <button
+          className="secondary-button"
+          onClick={() => navigate("/send-money")}
+        >
+          Cancel
+        </button>
       </div>
-
-      <div>
-
-        <p>To</p>
-
-        <strong>
-          {recipient.name}
-        </strong>
-
-        <p>
-          {recipient.account.accountNumber}
-        </p>
-
-        <p>
-          {recipient.account.bankName}
-        </p>
-
-      </div>
-
-      <div>
-
-        <p>Amount</p>
-
-        <h2>
-          $
-          {amount.toLocaleString(
-            "en-US",
-            {
-              minimumFractionDigits: 2,
-            }
-          )}
-        </h2>
-
-      </div>
-
-      <button
-        onClick={handleConfirm}
-      >
-        Confirm Transfer
-      </button>
-
-      <button
-        onClick={() =>
-          navigate("/send-money")
-        }
-      >
-        Cancel
-      </button>
-
     </div>
   );
 }

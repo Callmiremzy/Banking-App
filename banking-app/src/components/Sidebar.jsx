@@ -34,15 +34,6 @@ function Sidebar() {
           Transactions
         </NavLink>
 
-        <NavLink to="/settings">
-          Settings
-        </NavLink>
-
-        <NavLink to="/accounts">
-          <span>▣</span>
-           Accounts
-        </NavLink>
-
       </nav>
 
       <button
