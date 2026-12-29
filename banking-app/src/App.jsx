@@ -13,7 +13,7 @@ import AddMoneyReview from "./pages/AddMoneyReview";
 import AddMoneyProcessing from "./pages/AddMoneyProcessing";
 import { useAuth } from "./context/AuthContext";
 
-function PrivateRoute({ element }) {
+function ProtectedRoute({ element }) {
   const { currentUser } = useAuth();
   return currentUser ? element : <Navigate to="/login" />;
 }
@@ -23,17 +23,17 @@ function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/login" element={<Login />} />
-        <PrivateRoute element={<Dashboard />} />
-        <PrivateRoute element={<SendMoney />} />
-        <PrivateRoute element={<TransferReview />} />
-        <PrivateRoute element={<TransferSuccess />} />
-        <PrivateRoute element={<Transactions />} />
-        <PrivateRoute element={<TransactionDetails />} />
-        <PrivateRoute element={<TransferProcessing />} />
-        <PrivateRoute element={<Accounts />} />
-        <PrivateRoute element={<AddMoney />} />
-        <PrivateRoute element={<AddMoneyReview />} />
-        <PrivateRoute element={<AddMoneyProcessing />} />
+        <Route path="/dashboard" element={<ProtectedRoute element={<Dashboard />} />} />
+        <Route path="/send-money" element={<ProtectedRoute element={<SendMoney />} />} />
+        <Route path="/transfer-review" element={<ProtectedRoute element={<TransferReview />} />} />
+        <Route path="/transfer-success/:id" element={<ProtectedRoute element={<TransferSuccess />} />} />
+        <Route path="/transactions" element={<ProtectedRoute element={<Transactions />} />} />
+        <Route path="/transactions/:id" element={<ProtectedRoute element={<TransactionDetails />} />} />
+        <Route path="/transfer-processing" element={<ProtectedRoute element={<TransferProcessing />} />} />
+        <Route path="/accounts" element={<ProtectedRoute element={<Accounts />} />} />
+        <Route path="/add-money" element={<ProtectedRoute element={<AddMoney />} />} />
+        <Route path="/add-money/review" element={<ProtectedRoute element={<AddMoneyReview />} />} />
+        <Route path="/add-money/processing" element={<ProtectedRoute element={<AddMoneyProcessing />} />} />
         <Route path="/" element={<Navigate to="/login"/>} />
       </Routes>
     </BrowserRouter>
