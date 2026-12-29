@@ -35,6 +35,10 @@ function Sidebar() {
           Settings
         </NavLink>
 
+        <NavLink to="/profile" onClick={closeDrawer}>
+          Profile
+        </NavLink>
+
         <NavLink to="/send-money" onClick={closeDrawer}>
           Transfers
         </NavLink>

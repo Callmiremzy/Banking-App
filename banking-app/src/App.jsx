@@ -11,6 +11,7 @@ import Accounts from "./pages/Accounts";
 import AddMoney from "./pages/AddMoney";
 import AddMoneyReview from "./pages/AddMoneyReview";
 import AddMoneyProcessing from "./pages/AddMoneyProcessing";
+import Profile from "./pages/Profile";
 import Settings from "./pages/Settings";
 import { useAuth } from "./context/AuthContext";
 
@@ -36,6 +37,7 @@ function App() {
         <Route path="/add-money/review" element={<ProtectedRoute element={<AddMoneyReview />} />} />
         <Route path="/add-money/processing" element={<ProtectedRoute element={<AddMoneyProcessing />} />} />
         <Route path="/settings" element={<ProtectedRoute element={<Settings />} />} />
+        <Route path="/profile" element={<ProtectedRoute element={<Profile />} />} />
         <Route path="/" element={<Navigate to="/login"/>} />
       </Routes>
     </BrowserRouter>
