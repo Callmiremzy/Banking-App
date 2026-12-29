@@ -1,12 +1,21 @@
 import { useEffect } from "react";
 import { useAuth } from "../context/AuthContext";
 
-function Header() {
+function Header({ title = "Dashboard" }) {
   const { currentUser } = useAuth();
 
   const handleToggle = () => {
     document.documentElement.classList.toggle("sidebar-collapsed");
   };
+
+  const getInitials = (name = "") =>
+    name
+      .split(" ")
+      .filter(Boolean)
+      .map((part) => part[0])
+      .join("")
+      .slice(0, 2)
+      .toUpperCase();
 
   useEffect(() => {
     const main = document.querySelector(".main-content");
@@ -26,28 +35,18 @@ function Header() {
 
   return (
     <header className="header">
-
-      <div>
-        <p>Banking</p>
-        <h1>Dashboard</h1>
+      <div className="header-title">
+        <h1>{title}</h1>
       </div>
 
       <div className="header-user">
-
-        <div className="notification">
-          🔔
+        <div className="user-avatar header-avatar" aria-hidden="true">
+          {getInitials(currentUser?.name)}
         </div>
 
         <div className="user-info">
-
-          <strong>
-            {currentUser?.name}
-          </strong>
-
-          <span>
-            {currentUser?.email}
-          </span>
-
+          <strong>{currentUser?.name}</strong>
+          <span>{currentUser?.email}</span>
         </div>
 
         <button
@@ -58,9 +57,7 @@ function Header() {
         >
           ☰ Menu
         </button>
-
       </div>
-
     </header>
   );
 }

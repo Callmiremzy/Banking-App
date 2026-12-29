@@ -4,6 +4,9 @@ export const users = [
     name: "Emmanuel Etuk",
     email: "emmanuel@example.com",
     password: "123456",
+    phone: "+2349160314936",
+    country: "Nigeria",
+    tier: "Tier 1",
 
     account: {
       accountNumber: "0123456789",
@@ -20,6 +23,9 @@ export const users = [
     name: "John Doe",
     email: "john@example.com",
     password: "123456",
+    phone: "+2348012345678",
+    country: "Nigeria",
+    tier: "Tier 1",
 
     account: {
       accountNumber: "9876543210",

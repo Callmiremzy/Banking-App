@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import Sidebar from "../components/Sidebar";
@@ -6,134 +6,169 @@ import Header from "../components/Header";
 
 function Profile() {
   const navigate = useNavigate();
-  const { currentUser } = useAuth();
-  const [editing, setEditing] = useState(false);
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
+  const { currentUser, logout } = useAuth();
 
-  // Fetch user data on mount
-  useEffect(() => {
-    // currentUser is already populated from AuthContext
-  }, []);
+  const [tag, setTag] = useState("");
+  const [savedTag, setSavedTag] = useState("");
+  const [addingTag, setAddingTag] = useState(false);
 
-  const handleChangePassword = async () => {
-    if (!newPassword || !confirmPassword) {
-      setError("Please fill in all password fields.");
-      return;
+  const nameParts = (currentUser?.name || "").split(" ");
+  const firstName = nameParts[0] || "—";
+  const lastName = nameParts.slice(1).join(" ") || "—";
+
+  const initials = (currentUser?.name || "")
+    .split(" ")
+    .filter(Boolean)
+    .map((part) => part[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+
+  const handleSaveTag = () => {
+    const clean = tag.trim().replace(/^@/, "");
+    if (!clean) return;
+    setSavedTag(clean);
+    setAddingTag(false);
+  };
+
+  const handleDelete = () => {
+    if (
+      window.confirm(
+        "Are you sure you want to delete your account? This cannot be undone."
+      )
+    ) {
+      logout();
+      navigate("/login");
     }
-    if (newPassword !== confirmPassword) {
-      setError("Passwords do not match.");
-      return;
-    }
-    if (newPassword.length < 6) {
-      setError("Password must be at least 6 characters.");
-      return;
-    }
-    // In a real app, send to backend; for demo, just success
-    setSuccess("Password updated successfully.");
-    setNewPassword("");
-    setConfirmPassword("");
-    setError("");
   };
 
   return (
     <div className="app-layout">
       <Sidebar />
-      <main className="main-content">
-        <Header />
 
-        <div className="dashboard-content">
-          <div className="page-heading">
-            <p>Profile</p>
-            <h2>My Profile</h2>
+      <main className="main-content">
+        <Header title="Profile" />
+
+        <div className="dashboard-content profile-content">
+          <div className="profile-identity">
+            <div className="profile-avatar-lg">{initials}</div>
+            <div>
+              <h2>{currentUser?.name}</h2>
+              <span className="tier-pill">
+                {currentUser?.tier || "Tier 1"} ›
+              </span>
+            </div>
           </div>
 
-          {error && <p className="error">{error}</p>}
-
-          {success && <p className="success">{success}</p>}
+          <div className="profile-card profile-tier-card">
+            <span>Account tier</span>
+            <strong>
+              {currentUser?.tier || "Tier 1"} ›
+            </strong>
+          </div>
 
           <div className="profile-card">
-            <div className="profile-header">
-              <div className="profile-avatar">
-                <svg
-                  width="64"
-                  height="64"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                >
-                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                  <circle cx="12" cy="12" r="10"></circle>
-                </svg>
-              </div>
+            <div className="profile-card-head">
               <div>
-                <h2>{currentUser?.name}</h2>
-                <p>{currentUser?.email}</p>
+                <h3>MyBank Tag</h3>
+                <p className="muted">
+                  Receive money from other MyBank users using your unique tag.
+                </p>
               </div>
-            </div>
 
-            <div className="profile-info">
-              <div className="info-row">
-                <span>Account Number</span>
-                <span>•••• {currentUser?.account?.accountNumber?.slice(-4) || "—"}</span>
-              </div>
-              <div className="info-row">
-                <span>Account Type</span>
-                <span>{currentUser?.account?.accountType || "—"}</span>
-              </div>
-              <div className="info-row">
-                <span>Currency</span>
-                <span>{currentUser?.account?.currency || "—"}</span>
-              </div>
-              <div className="info-row">
-                <span>Status</span>
-                <span>{currentUser?.account?.status || "—"}</span>
-              </div>
-            </div>
-
-            {editing && (
-              <div className="profile-edit">
-                <div className="form-group">
-                  <label>New Password</label>
-                  <input
-                    type="password"
-                    placeholder="New password"
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
-                  />
-                </div>
-                <div className="form-group">
-                  <label>Confirm New Password</label>
-                  <input
-                    type="password"
-                    placeholder="Confirm new password"
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                  />
-                </div>
-                <button className="primary-button" onClick={handleChangePassword}>
-                  Update Password
-                </button>
+              {!addingTag && !savedTag && (
                 <button
-                  className="secondary-button"
-                  onClick={() => setEditing(false)}
+                  type="button"
+                  className="outline-button"
+                  onClick={() => setAddingTag(true)}
                 >
-                  Cancel
+                  + Add
+                </button>
+              )}
+            </div>
+
+            {addingTag ? (
+              <div className="tag-edit-row">
+                <span>@</span>
+                <input
+                  type="text"
+                  placeholder="yourTag"
+                  value={tag}
+                  onChange={(e) => setTag(e.target.value)}
+                />
+                <button
+                  type="button"
+                  className="primary-button small"
+                  onClick={handleSaveTag}
+                >
+                  Save
                 </button>
               </div>
+            ) : (
+              <p className="tag-placeholder">
+                @{savedTag || "yourTag"}
+              </p>
             )}
+          </div>
 
-            {success && <p className="success">{success}</p>}
+          <div className="profile-card">
+            <h3>Personal Information</h3>
+            <p className="muted italic">
+              This information has been verified. Any updates will require
+              re-verification of your identity.
+            </p>
+
+            <div className="profile-grid">
+              <div className="profile-field">
+                <span>First Name</span>
+                <strong>{firstName}</strong>
+              </div>
+
+              <div className="profile-field">
+                <span>Last Name</span>
+                <strong>{lastName}</strong>
+              </div>
+
+              <div className="profile-field">
+                <span>Email Address</span>
+                <strong>
+                  {currentUser?.email}
+                  <span className="verified-dot" title="Verified">
+                    ✓
+                  </span>
+                </strong>
+              </div>
+
+              <div className="profile-field">
+                <span>Phone Number</span>
+                <strong>
+                  {currentUser?.phone || "—"}
+                  <span className="edit-pencil" title="Edit">
+                    ✎
+                  </span>
+                </strong>
+              </div>
+
+              <div className="profile-field">
+                <span>Government-Issued ID</span>
+                <strong>{currentUser?.country || "—"}</strong>
+              </div>
+
+              <div className="profile-field">
+                <span>Account Number</span>
+                <strong>
+                  •••• {currentUser?.account?.accountNumber?.slice(-4) || "—"}
+                </strong>
+              </div>
+            </div>
           </div>
 
           <button
-            className="secondary-button"
-            onClick={() => navigate("/login")}
+            type="button"
+            className="delete-account-btn"
+            onClick={handleDelete}
           >
-            Logout
+            Delete Account
           </button>
         </div>
       </main>
