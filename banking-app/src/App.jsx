@@ -34,6 +34,7 @@ function App() {
         <Route path="/add-money" element={<ProtectedRoute element={<AddMoney />} />} />
         <Route path="/add-money/review" element={<ProtectedRoute element={<AddMoneyReview />} />} />
         <Route path="/add-money/processing" element={<ProtectedRoute element={<AddMoneyProcessing />} />} />
+        <Route path="/settings" element={<ProtectedRoute element={<Settings />} />} />
         <Route path="/" element={<Navigate to="/login"/>} />
       </Routes>
     </BrowserRouter>

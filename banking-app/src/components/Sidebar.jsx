@@ -26,6 +26,10 @@ function Sidebar() {
           Accounts
         </NavLink>
 
+        <NavLink to="/settings">
+          Settings
+        </NavLink>
+
         <NavLink to="/send-money">
           Transfers
         </NavLink>
