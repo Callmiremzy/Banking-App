@@ -4,7 +4,12 @@ import { useAuth } from "../context/AuthContext";
 function Sidebar() {
   const { logout } = useAuth();
 
+  const closeDrawer = () => {
+    document.documentElement.classList.remove("sidebar-collapsed");
+  };
+
   const handleLogout = () => {
+    closeDrawer();
     logout();
     window.location.href = "/login";
   };
@@ -18,23 +23,23 @@ function Sidebar() {
 
       <nav className="sidebar-nav">
 
-        <NavLink to="/dashboard">
+        <NavLink to="/dashboard" onClick={closeDrawer}>
           Dashboard
         </NavLink>
 
-        <NavLink to="/accounts">
+        <NavLink to="/accounts" onClick={closeDrawer}>
           Accounts
         </NavLink>
 
-        <NavLink to="/settings">
+        <NavLink to="/settings" onClick={closeDrawer}>
           Settings
         </NavLink>
 
-        <NavLink to="/send-money">
+        <NavLink to="/send-money" onClick={closeDrawer}>
           Transfers
         </NavLink>
 
-        <NavLink to="/transactions">
+        <NavLink to="/transactions" onClick={closeDrawer}>
           Transactions
         </NavLink>
 

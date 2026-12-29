@@ -1,12 +1,10 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
 import { useAuth } from "../context/AuthContext";
 
 function Header() {
   const { currentUser } = useAuth();
-  const [collapsed, setCollapsed] = useState(false);
 
   const handleToggle = () => {
-    setCollapsed(!collapsed);
     document.documentElement.classList.toggle("sidebar-collapsed");
   };
 
@@ -19,7 +17,6 @@ function Header() {
         !e.target.closest(".sidebar") &&
         !e.target.closest(".sidebar-toggle")
       ) {
-        setCollapsed(false);
         document.documentElement.classList.remove("sidebar-collapsed");
       }
     };
