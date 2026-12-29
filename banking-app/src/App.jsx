@@ -11,6 +11,7 @@ import Accounts from "./pages/Accounts";
 import AddMoney from "./pages/AddMoney";
 import AddMoneyReview from "./pages/AddMoneyReview";
 import AddMoneyProcessing from "./pages/AddMoneyProcessing";
+import Settings from "./pages/Settings";
 import { useAuth } from "./context/AuthContext";
 
 function ProtectedRoute({ element }) {
