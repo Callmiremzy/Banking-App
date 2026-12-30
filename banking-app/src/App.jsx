@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useNavigation } from "react-router-dom";
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import SendMoney from "./pages/SendMoney";
@@ -13,6 +13,7 @@ import AddMoneyReview from "./pages/AddMoneyReview";
 import AddMoneyProcessing from "./pages/AddMoneyProcessing";
 import Profile from "./pages/Profile";
 import Settings from "./pages/Settings";
+import LoadingScreen from "./components/LoadingScreen";
 import { useAuth } from "./context/AuthContext";
 
 function ProtectedRoute({ element }) {
@@ -21,8 +22,13 @@ function ProtectedRoute({ element }) {
 }
 
 function App() {
+  const navigation = useNavigation();
+
   return (
     <BrowserRouter>
+      {/* Show loading screen while navigation is pending */}
+      <LoadingScreen isLoading={navigation.state === "pending"} />
+
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/dashboard" element={<ProtectedRoute element={<Dashboard />} />} />
