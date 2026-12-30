@@ -1,226 +1,276 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import Sidebar from "../components/Sidebar";
+
+const getInitials = (name = "") =>
+  name
+    .split(" ")
+    .filter(Boolean)
+    .map((part) => part[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
 
 function Settings() {
   const navigate = useNavigate();
   const { currentUser, logout } = useAuth();
 
-  const [notifications, setNotifications] = useState(false);
-  const [password, setPassword] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
-
-  const handleChangePassword = () => {
-    setError("");
-    setSuccess("");
-
-    if (!newPassword || !confirmPassword) {
-      setError("Please fill in all password fields.");
-      return;
+  const [hideBalance, setHideBalance] = useState(() => {
+    try {
+      return localStorage.getItem("hideBalance") === "true";
+    } catch {
+      return false;
     }
+  });
+  const [toast, setToast] = useState("");
+  const toastTimer = useRef(null);
 
-    if (newPassword !== confirmPassword) {
-      setError("Passwords do not match.");
-      return;
-    }
+  useEffect(
+    () => () => {
+      clearTimeout(toastTimer.current);
+    },
+    []
+  );
 
-    if (newPassword.length < 6) {
-      setError("Password must be at least 6 characters.");
-      return;
-    }
+  useEffect(() => {
+    const main = document.querySelector(".st-main");
+    if (!main) return;
 
-    setSuccess("Password updated successfully.");
-    setPassword("");
-    setNewPassword("");
-    setConfirmPassword("");
+    const handleBackdropClick = (event) => {
+      if (
+        document.documentElement.classList.contains("sidebar-collapsed") &&
+        !event.target.closest(".sidebar") &&
+        !event.target.closest(".sidebar-toggle")
+      ) {
+        document.documentElement.classList.remove("sidebar-collapsed");
+      }
+    };
+
+    main.addEventListener("click", handleBackdropClick);
+    return () => main.removeEventListener("click", handleBackdropClick);
+  }, []);
+
+  const showToast = (message) => {
+    setToast(message);
+    clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(""), 2600);
+  };
+
+  const handleToggleSidebar = () => {
+    document.documentElement.classList.toggle("sidebar-collapsed");
+  };
+
+  const handleToggleHideBalance = () => {
+    setHideBalance((previous) => {
+      const next = !previous;
+      try {
+        localStorage.setItem("hideBalance", String(next));
+      } catch {
+        // Ignore storage errors and keep the in-memory toggle working.
+      }
+      return next;
+    });
   };
 
   const handleSignOut = () => {
     logout();
-    navigate("/login");
+    navigate("/login", { replace: true });
   };
 
-  const last4 = currentUser?.account?.accountNumber?.slice(-4) || "••••";
+  const comingSoon = (label) => showToast(`${label} is coming soon.`);
+
+  const userName = currentUser?.name || "Account holder";
+  const userEmail = currentUser?.email || "—";
+  const initials = getInitials(userName);
 
   return (
-    <div className="settings-layout">
-      <aside className="settings-side">
-        <Link to="/dashboard" className="settings-brand">
-          <span className="brand-badge" />
-          MyBank
-        </Link>
+    <div className="app-layout st-layout">
+      <Sidebar />
 
-        <ol className="settings-steps">
-          <li className="done">
-            <span className="step-check">✓</span>
-            <div>
-              <strong>Welcome</strong>
-              <span>You're confirmed</span>
-            </div>
-          </li>
-
-          <li className="done">
-            <span className="step-check">✓</span>
-            <div>
-              <strong>Your profile</strong>
-              <span>How members see you</span>
-            </div>
-          </li>
-
-          <li className="done">
-            <span className="step-check">✓</span>
-            <div>
-              <strong>Stay in the loop</strong>
-              <span>Hear when access opens</span>
-            </div>
-          </li>
-
-          <li className="current">
-            <span className="step-number">4</span>
-            <div>
-              <strong>Settings</strong>
-              <span>What happens next</span>
-            </div>
-          </li>
-        </ol>
-
-        <div className="settings-wave" aria-hidden="true" />
-
-        <div className="settings-plan-card">
-          <div>
-            <span>Plan</span>
-            <strong>Starter · pre-registered</strong>
-          </div>
-          <div>
-            <span>Status</span>
-            <strong>Active</strong>
-          </div>
-          <div>
-            <span>Account</span>
-            <strong>•••• {last4}</strong>
-          </div>
-          <div>
-            <span>Member since</span>
-            <strong>1 January</strong>
-          </div>
-        </div>
-      </aside>
-
-      <main className="settings-main">
-        <div className="settings-topbar">
-          <span>Account preferences</span>
-          <button className="signout-link" onClick={handleSignOut}>
-            ⇥ Sign out
-          </button>
-        </div>
-
-        <div className="settings-content">
-          <p className="settings-eyebrow">Security centre</p>
-          <h1>Your account, secured.</h1>
-          <p className="settings-sub">
-            Your profile is saved. Here's what happens next.
-          </p>
-
-          <div className="settings-status-card">
-            <div className="status-row done">
-              <span className="status-icon">✓</span>
-              <div>
-                <strong>Password confirmed</strong>
-              </div>
-            </div>
-
-            <div className="status-row done">
-              <span className="status-icon">✓</span>
-              <div>
-                <strong>Profile ready</strong>
-              </div>
-            </div>
-
-            <div className="status-row">
-              <span className="status-icon empty" />
-              <div>
-                <strong>Notifications are off</strong>
-                <p>Turn them on so you don't miss the start</p>
-              </div>
-              <button
-                type="button"
-                className="turn-on"
-                onClick={() => setNotifications(!notifications)}
-              >
-                {notifications ? "On" : "Turn on"}
-              </button>
-            </div>
-
-            <div className="status-row">
-              <span className="status-icon empty" />
-              <div>
-                <strong>Two-factor authentication</strong>
-                <p>Add an extra layer of security to your account</p>
-              </div>
-            </div>
-          </div>
-
-          <div className="settings-password-card">
-            <h2>Change password</h2>
-            <p className="muted">
-              Choose a strong password you don't use anywhere else.
-            </p>
-
-            {error && <p className="form-error">{error}</p>}
-            {success && <p className="settings-success">{success}</p>}
-
-            <div className="settings-form">
-              <div>
-                <label>Current Password</label>
-                <input
-                  type="password"
-                  placeholder="Current password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                />
-              </div>
-
-              <div>
-                <label>New Password</label>
-                <input
-                  type="password"
-                  placeholder="New password"
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                />
-              </div>
-
-              <div>
-                <label>Confirm New Password</label>
-                <input
-                  type="password"
-                  placeholder="Confirm new password"
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                />
-              </div>
-            </div>
-
-            <button
-              type="button"
-              className="primary-button"
-              onClick={handleChangePassword}
-            >
-              Update Password
-            </button>
-          </div>
-
+      <main className="main-content st-main">
+        <header className="st-topbar">
           <button
             type="button"
-            className="signout-button"
-            onClick={handleSignOut}
+            className="sidebar-toggle st-menu-toggle"
+            aria-label="Toggle sidebar"
+            onClick={handleToggleSidebar}
           >
-            ⇥ Sign out
+            ☰
           </button>
+
+          <span className="st-topbar-title">Settings</span>
+
+          <span className="st-top-avatar" aria-label={userName}>
+            {initials}
+          </span>
+        </header>
+
+        <div className="st-body">
+          <button
+            type="button"
+            className="st-profile-card"
+            onClick={() => navigate("/profile")}
+          >
+            <span className="st-profile-avatar" aria-hidden="true">
+              {initials}
+            </span>
+
+            <span className="st-profile-info">
+              <strong>{userName}</strong>
+              <span>{userEmail}</span>
+            </span>
+
+            <i className="bx bx-chevron-right st-chevron" aria-hidden="true" />
+          </button>
+
+          <section className="st-section">
+            <h2 className="st-section-title">Security</h2>
+
+            <div className="st-card">
+              <button
+                type="button"
+                className="st-row"
+                onClick={() => comingSoon("Two-factor authentication")}
+              >
+                <i className="bx bx-lock-alt st-row-icon" aria-hidden="true" />
+                <span className="st-row-label">Two-factor authentication</span>
+                <i className="bx bx-chevron-right st-chevron" aria-hidden="true" />
+              </button>
+
+              <button
+                type="button"
+                className="st-row"
+                onClick={() => comingSoon("Account tips")}
+              >
+                <i className="bx bx-shield-alt-2 st-row-icon" aria-hidden="true" />
+                <span className="st-row-label">Tips for your account</span>
+                <i className="bx bx-chevron-right st-chevron" aria-hidden="true" />
+              </button>
+
+              <button
+                type="button"
+                className="st-row"
+                onClick={() => comingSoon("External third-party transfers")}
+              >
+                <i className="bx bx-send st-row-icon" aria-hidden="true" />
+                <span className="st-row-label">
+                  External third-party transfers
+                </span>
+                <i className="bx bx-chevron-right st-chevron" aria-hidden="true" />
+              </button>
+
+              <div className="st-row st-row-static">
+                <i className="bx bx-hide st-row-icon" aria-hidden="true" />
+                <span className="st-row-label">Hide Balance by default</span>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={hideBalance}
+                  aria-label="Hide balance by default"
+                  className={`st-toggle ${hideBalance ? "on" : ""}`}
+                  onClick={handleToggleHideBalance}
+                >
+                  <span className="st-toggle-thumb" />
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <section className="st-section">
+            <h2 className="st-section-title">Finances</h2>
+
+            <div className="st-card">
+              <button
+                type="button"
+                className="st-row"
+                onClick={() => comingSoon("Gift a card")}
+              >
+                <i className="bx bx-gift st-row-icon" aria-hidden="true" />
+                <span className="st-row-label">
+                  Gift a card
+                  <span className="st-badge st-badge-new">New</span>
+                </span>
+                <i className="bx bx-chevron-right st-chevron" aria-hidden="true" />
+              </button>
+
+              <button
+                type="button"
+                className="st-row"
+                onClick={() => comingSoon("Cleva Points")}
+              >
+                <i className="bx bx-coin-stack st-row-icon" aria-hidden="true" />
+                <span className="st-row-label">Cleva Points</span>
+                <i className="bx bx-chevron-right st-chevron" aria-hidden="true" />
+              </button>
+
+              <button
+                type="button"
+                className="st-row"
+                onClick={() => comingSoon("Refer & earn")}
+              >
+                <i className="bx bx-megaphone st-row-icon" aria-hidden="true" />
+                <span className="st-row-label">Refer &amp; earn</span>
+                <span className="st-badge st-badge-referral">
+                  $5 per referral
+                </span>
+                <i className="bx bx-chevron-right st-chevron" aria-hidden="true" />
+              </button>
+
+              <button
+                type="button"
+                className="st-row"
+                onClick={() => comingSoon("Our fees")}
+              >
+                <i className="bx bx-money st-row-icon" aria-hidden="true" />
+                <span className="st-row-label">Our fees</span>
+                <i className="bx bx-chevron-right st-chevron" aria-hidden="true" />
+              </button>
+
+              <button
+                type="button"
+                className="st-row"
+                onClick={() => comingSoon("Transaction limits")}
+              >
+                <i className="bx bx-bar-chart-alt-2 st-row-icon" aria-hidden="true" />
+                <span className="st-row-label">Transaction Limits</span>
+                <i className="bx bx-chevron-right st-chevron" aria-hidden="true" />
+              </button>
+            </div>
+          </section>
+
+          <section className="st-section">
+            <h2 className="st-section-title">Others</h2>
+
+            <div className="st-card">
+              <button
+                type="button"
+                className="st-row"
+                onClick={() => comingSoon("Legal information")}
+              >
+                <i className="bx bx-file st-row-icon" aria-hidden="true" />
+                <span className="st-row-label">Legal</span>
+                <i className="bx bx-chevron-right st-chevron" aria-hidden="true" />
+              </button>
+
+              <button
+                type="button"
+                className="st-row st-row-danger"
+                onClick={handleSignOut}
+              >
+                <i className="bx bx-log-out st-row-icon" aria-hidden="true" />
+                <span className="st-row-label">Logout</span>
+                <i className="bx bx-chevron-right st-chevron" aria-hidden="true" />
+              </button>
+            </div>
+          </section>
         </div>
+
+        {toast && (
+          <div className="st-toast" role="status">
+            {toast}
+          </div>
+        )}
       </main>
     </div>
   );
