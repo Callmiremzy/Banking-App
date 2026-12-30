@@ -209,7 +209,7 @@ function Settings() {
                 className="st-row"
                 onClick={() => comingSoon("Refer & earn")}
               >
-                <i className="bx bx-megaphone st-row-icon" aria-hidden="true" />
+                <i className="bx bx-speaker st-row-icon" aria-hidden="true" />
                 <span className="st-row-label">Refer &amp; earn</span>
                 <span className="st-badge st-badge-referral">
                   $5 per referral
